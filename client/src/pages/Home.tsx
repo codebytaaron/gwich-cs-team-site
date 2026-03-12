@@ -69,52 +69,6 @@ type MedalDrop = {
   rotate: number;
 };
 
-type AwardRow = {
-  competition: string;
-  achievement: string;
-  visible: string;
-};
-
-const awardsSheetUrl =
-  "https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/gviz/tq?tqx=out:json";
-
-function parseGoogleSheetAwards(raw: string): AwardRow[] {
-  const json = raw
-    .replace(/^\/\*O_o\*\/\s*/, "")
-    .replace(/^google\.visualization\.Query\.setResponse\(/, "")
-    .replace(/\);?\s*$/, "");
-
-  const parsed = JSON.parse(json) as {
-    table?: {
-      cols?: { label?: string }[];
-      rows?: { c?: { v?: string | number | boolean | null }[] }[];
-    };
-  };
-
-  const cols = parsed.table?.cols ?? [];
-  const rows = parsed.table?.rows ?? [];
-  const labels = cols.map((c) => (c.label || "").toLowerCase().trim());
-
-  const competitionIndex = labels.findIndex((x) => x.includes("competition"));
-  const achievementIndex = labels.findIndex((x) => x.includes("achievement"));
-  const visibleIndex = labels.findIndex((x) => x.includes("visible"));
-
-  return rows
-    .map((row) => {
-      const cells = row.c ?? [];
-      return {
-        competition: String(cells[competitionIndex]?.v ?? "").trim(),
-        achievement: String(cells[achievementIndex]?.v ?? "").trim(),
-        visible: String(cells[visibleIndex]?.v ?? "").trim(),
-      };
-    })
-    .filter((entry) => entry.competition || entry.achievement)
-    .filter((entry) => {
-      const v = entry.visible.toLowerCase();
-      return !(v === "false" || v === "no" || v === "0");
-    });
-}
-
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -122,8 +76,6 @@ export default function Home() {
   const [cursorVariant, setCursorVariant] = useState("default");
   const [medalDrops, setMedalDrops] = useState<MedalDrop[]>([]);
   const [detailsSlide, setDetailsSlide] = useState<"details" | "awards">("details");
-  const [awards, setAwards] = useState<AwardRow[]>([]);
-  const [awardsError, setAwardsError] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -157,24 +109,6 @@ export default function Home() {
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-
-    fetch(awardsSheetUrl)
-      .then((res) => res.text())
-      .then((text) => {
-        if (!active) return;
-        setAwards(parseGoogleSheetAwards(text));
-      })
-      .catch(() => {
-        if (!active) return;
-        setAwardsError(true);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -455,39 +389,19 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-white/10 bg-black/30 overflow-hidden">
-              <div className="grid grid-cols-[1.3fr_1fr] px-5 py-4 border-b border-white/10 text-xs uppercase tracking-wider text-muted-foreground">
-                <div>Competition</div>
-                <div>Achievement</div>
-              </div>
-
-              <div className="max-h-[420px] overflow-auto">
-                {awards.map((award, index) => (
-                  <div key={`${award.competition}-${award.achievement}-${index}`} className="grid grid-cols-[1.3fr_1fr] px-5 py-4 border-b border-white/5 text-sm">
-                    <div className="font-medium pr-4">{award.competition || "—"}</div>
-                    <div className="text-muted-foreground">{award.achievement || "—"}</div>
-                  </div>
-                ))}
-                {awards.length === 0 && !awardsError && (
-                  <div className="px-5 py-10 text-center text-muted-foreground">Loading awards from the team spreadsheet...</div>
-                )}
-                {awardsError && (
-                  <div className="px-5 py-10 text-center text-muted-foreground">
-                    Could not load awards automatically right now. You can still view/edit the source sheet below.
-                  </div>
-                )}
-              </div>
-
-              <div className="px-5 py-4 text-xs border-t border-white/10">
-                <a
-                  href="https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/edit?usp=sharing"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  Open/Edit awards spreadsheet source
-                </a>
-              </div>
+            <div className="rounded-2xl border border-white/10 bg-black/30 p-8 md:p-10 text-center">
+              <p className="text-muted-foreground mb-6">
+                Use the team spreadsheet to manage all achievements. Click below to open the sheet directly.
+              </p>
+              <a
+                href="https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/edit?usp=sharing"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-black font-bold uppercase tracking-wider hover:brightness-110 transition"
+              >
+                Open Awards Sheet
+                <ArrowUpRight size={16} />
+              </a>
             </div>
           )}
         </div>
