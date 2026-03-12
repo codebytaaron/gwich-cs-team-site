@@ -391,7 +391,7 @@ export default function Home() {
           ) : (
             <div className="rounded-2xl border border-white/10 bg-black/30 p-8 md:p-10 text-center">
               <p className="text-muted-foreground mb-6">
-                Use the team spreadsheet to manage all achievements. Click below to open the sheet directly.
+                click to see awards
               </p>
               <a
                 href="https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/edit?usp=sharing"
