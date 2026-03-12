@@ -71,6 +71,8 @@ const contactSchema = z.object({
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
+  const [cursorVariant, setCursorVariant] = useState('default');
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -82,10 +84,31 @@ export default function Home() {
         x: (e.clientX / window.innerWidth) * 2 - 1,
         y: (e.clientY / window.innerHeight) * 2 - 1
       });
+      
+      // Actual pixel coordinates for custom cursor
+      setCursorPos({
+        x: e.clientX,
+        y: e.clientY
+      });
+    };
+
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('a') || target.closest('button')) {
+        setCursorVariant('hover');
+      } else if (target.closest('.group.cursor-pointer')) {
+        setCursorVariant('project');
+      } else {
+        setCursorVariant('default');
+      }
     };
 
     window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseover", handleMouseOver);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseover", handleMouseOver);
+    };
   }, []);
 
   const form = useForm<z.infer<typeof contactSchema>>({
@@ -119,6 +142,48 @@ export default function Home() {
   return (
     <div ref={containerRef} className="bg-background text-foreground min-h-screen font-sans selection:bg-primary selection:text-black overflow-hidden relative">
       
+      {/* Custom Cursor */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none z-[100] flex items-center justify-center mix-blend-difference hidden md:flex"
+        animate={{
+          x: cursorPos.x - 16,
+          y: cursorPos.y - 16,
+          width: cursorVariant === 'project' ? 80 : cursorVariant === 'hover' ? 48 : 32,
+          height: cursorVariant === 'project' ? 80 : cursorVariant === 'hover' ? 48 : 32,
+          x: cursorVariant === 'project' ? cursorPos.x - 40 : cursorVariant === 'hover' ? cursorPos.x - 24 : cursorPos.x - 16,
+          y: cursorVariant === 'project' ? cursorPos.y - 40 : cursorVariant === 'hover' ? cursorPos.y - 24 : cursorPos.y - 16,
+        }}
+        transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.5 }}
+      >
+        <motion.div 
+          className="absolute inset-0 rounded-full border border-white flex items-center justify-center bg-transparent backdrop-blur-sm"
+          animate={{
+            backgroundColor: cursorVariant === 'project' ? 'rgba(255,255,255,1)' : cursorVariant === 'hover' ? 'rgba(255,255,255,0.1)' : 'transparent',
+            borderColor: cursorVariant === 'project' ? 'transparent' : 'rgba(255,255,255,0.5)',
+          }}
+        >
+          {cursorVariant === 'project' && (
+            <motion.span 
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-black text-[10px] font-bold tracking-widest mix-blend-normal"
+            >
+              VIEW
+            </motion.span>
+          )}
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        className="fixed top-0 left-0 w-2 h-2 bg-white rounded-full pointer-events-none z-[100] mix-blend-difference hidden md:block"
+        animate={{
+          x: cursorPos.x - 4,
+          y: cursorPos.y - 4,
+          opacity: cursorVariant === 'project' || cursorVariant === 'hover' ? 0 : 1
+        }}
+        transition={{ type: "spring", stiffness: 500, damping: 28, mass: 0.1 }}
+      />
+
       {/* Background Effects */}
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03] bg-grid-pattern"></div>
       <div 
