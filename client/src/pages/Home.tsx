@@ -41,9 +41,9 @@ const projects = [
 
 const faqs = [
   {
-    question: "Club application window",
+    question: "Club season",
     answer:
-      "Accepted November 1, 2025 - January 15, 2026 for the 2025-2026 school year.",
+      "2025-2026 active season. Club accepted and active at Greenwich High School.",
   },
   {
     question: "Meeting schedule",
@@ -67,7 +67,7 @@ const contactSchema = z.object({
   email: z.string().email("Valid email is required"),
   grade: z.string().optional(),
   codingExperience: z.string().optional(),
-  request: z.string().min(10, "Please provide more details about your interest"),
+  request: z.string().min(10, "Please provide more details about your message"),
 });
 
 export default function Home() {
@@ -192,7 +192,7 @@ export default function Home() {
       <nav className="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference">
         <div className="font-display font-bold text-xl tracking-tighter">GWCST</div>
         <a href="#contact" className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
-          Join interest list
+          Join the team
           <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-black transition-colors">
             <ArrowUpRight size={16} className="group-hover:rotate-45 transition-transform duration-300" />
           </div>
@@ -213,7 +213,7 @@ export default function Home() {
               <span className="text-outline hover:text-primary transition-colors duration-500">Competitive CS Team</span>
             </h1>
             <p className="mt-8 text-lg md:text-2xl text-muted-foreground max-w-3xl mx-auto font-light">
-              Club Application 2025-2026 • Proposed Club Name: Greenwich Competitive CS Team.
+              Official Greenwich High School club focused on competitive programming, problem solving, and CS team training.
             </p>
           </motion.div>
 
@@ -318,7 +318,7 @@ export default function Home() {
 
       <section className="py-32 px-6 z-10 relative">
         <div className="max-w-3xl mx-auto">
-          <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tighter uppercase mb-12">Application details</h2>
+          <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tighter uppercase mb-12">Club details</h2>
 
           <div className="space-y-4">
             {faqs.map((faq, i) => (
@@ -333,7 +333,7 @@ export default function Home() {
           <div>
             <h2 className="font-display text-5xl md:text-7xl font-bold tracking-tighter uppercase mb-8">
               Join the<br />
-              <span className="text-primary">2025-2026 list.</span>
+              <span className="text-primary">2025-2026 team.</span>
             </h2>
             <p className="text-xl text-muted-foreground mb-12 max-w-md">
               Open to all students, including beginners. No required financial responsibility to participate.
@@ -438,10 +438,10 @@ export default function Home() {
                   name="request"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">Why are you interested?</FormLabel>
+                      <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">Message</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Tell us what competitions or topics you want to train for..."
+                          placeholder="Tell us what you want to work on this season..."
                           className="bg-black/50 border-white/10 focus:border-primary focus:bg-black transition-all rounded-none border-t-0 border-x-0 border-b px-0 min-h-[120px] focus-visible:ring-0 resize-none placeholder:text-white/20"
                           {...field}
                         />
@@ -455,7 +455,7 @@ export default function Home() {
                   type="submit"
                   className="group w-full py-4 bg-white text-black font-bold uppercase tracking-widest hover:bg-primary hover:text-black transition-colors duration-300 flex items-center justify-center gap-3 mt-8"
                 >
-                  Submit Interest
+                  Join Request
                   <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
                 </button>
               </form>
