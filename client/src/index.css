@@ -85,8 +85,15 @@
     @apply border-border;
     cursor: none !important;
   }
+  
+  /* Ensure all interactive elements also have no cursor so our custom one shows */
+  a, button, input, textarea, select, [role="button"], .cursor-pointer {
+    cursor: none !important;
+  }
+  
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    cursor: none !important;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
