@@ -69,12 +69,61 @@ type MedalDrop = {
   rotate: number;
 };
 
+type AwardRow = {
+  competition: string;
+  achievement: string;
+  visible: string;
+};
+
+const awardsSheetUrl =
+  "https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/gviz/tq?tqx=out:json";
+
+function parseGoogleSheetAwards(raw: string): AwardRow[] {
+  const json = raw
+    .replace(/^\/\*O_o\*\/\s*/, "")
+    .replace(/^google\.visualization\.Query\.setResponse\(/, "")
+    .replace(/\);?\s*$/, "");
+
+  const parsed = JSON.parse(json) as {
+    table?: {
+      cols?: { label?: string }[];
+      rows?: { c?: { v?: string | number | boolean | null }[] }[];
+    };
+  };
+
+  const cols = parsed.table?.cols ?? [];
+  const rows = parsed.table?.rows ?? [];
+  const labels = cols.map((c) => (c.label || "").toLowerCase().trim());
+
+  const competitionIndex = labels.findIndex((x) => x.includes("competition"));
+  const achievementIndex = labels.findIndex((x) => x.includes("achievement"));
+  const visibleIndex = labels.findIndex((x) => x.includes("visible"));
+
+  return rows
+    .map((row) => {
+      const cells = row.c ?? [];
+      return {
+        competition: String(cells[competitionIndex]?.v ?? "").trim(),
+        achievement: String(cells[achievementIndex]?.v ?? "").trim(),
+        visible: String(cells[visibleIndex]?.v ?? "").trim(),
+      };
+    })
+    .filter((entry) => entry.competition || entry.achievement)
+    .filter((entry) => {
+      const v = entry.visible.toLowerCase();
+      return !(v === "false" || v === "no" || v === "0");
+    });
+}
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
   const [cursorVariant, setCursorVariant] = useState("default");
   const [medalDrops, setMedalDrops] = useState<MedalDrop[]>([]);
+  const [detailsSlide, setDetailsSlide] = useState<"details" | "awards">("details");
+  const [awards, setAwards] = useState<AwardRow[]>([]);
+  const [awardsError, setAwardsError] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -105,6 +154,25 @@ export default function Home() {
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseover", handleMouseOver);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch(awardsSheetUrl)
+      .then((res) => res.text())
+      .then((text) => {
+        if (!active) return;
+        setAwards(parseGoogleSheetAwards(text));
+      })
+      .catch(() => {
+        if (!active) return;
+        setAwardsError(true);
+      });
+
+    return () => {
+      active = false;
     };
   }, []);
 
@@ -258,7 +326,7 @@ export default function Home() {
             className="text-center z-20 relative"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 border border-white/15 rounded-full text-xs uppercase tracking-widest mb-6 text-primary">
-              <Sparkles size={14} /> Greenwich High School Technology Club
+              <Sparkles size={14} /> Official Team Site
             </div>
             <h1 className="font-display text-[11vw] md:text-[120px] leading-[0.8] font-bold tracking-tighter uppercase">
               Greenwich
@@ -354,15 +422,74 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-32 px-6 z-10 relative">
+      <section id="details" className="py-32 px-6 z-10 relative">
         <div className="max-w-3xl mx-auto">
-          <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tighter uppercase mb-12">Club details</h2>
-
-          <div className="space-y-4">
-            {faqs.map((faq, i) => (
-              <FAQItem key={i} question={faq.question} answer={faq.answer} />
-            ))}
+          <div className="flex items-center justify-between mb-10">
+            <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tighter uppercase">Club details</h2>
+            <div className="flex gap-2 border border-white/10 rounded-full p-1 bg-black/30">
+              <button
+                type="button"
+                onClick={() => setDetailsSlide("details")}
+                className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-wider transition-colors ${
+                  detailsSlide === "details" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"
+                }`}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => setDetailsSlide("awards")}
+                className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-wider transition-colors ${
+                  detailsSlide === "awards" ? "bg-primary text-black" : "text-muted-foreground hover:text-white"
+                }`}
+              >
+                Awards
+              </button>
+            </div>
           </div>
+
+          {detailsSlide === "details" ? (
+            <div className="space-y-4">
+              {faqs.map((faq, i) => (
+                <FAQItem key={i} question={faq.question} answer={faq.answer} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-white/10 bg-black/30 overflow-hidden">
+              <div className="grid grid-cols-[1.3fr_1fr] px-5 py-4 border-b border-white/10 text-xs uppercase tracking-wider text-muted-foreground">
+                <div>Competition</div>
+                <div>Achievement</div>
+              </div>
+
+              <div className="max-h-[420px] overflow-auto">
+                {awards.map((award, index) => (
+                  <div key={`${award.competition}-${award.achievement}-${index}`} className="grid grid-cols-[1.3fr_1fr] px-5 py-4 border-b border-white/5 text-sm">
+                    <div className="font-medium pr-4">{award.competition || "—"}</div>
+                    <div className="text-muted-foreground">{award.achievement || "—"}</div>
+                  </div>
+                ))}
+                {awards.length === 0 && !awardsError && (
+                  <div className="px-5 py-10 text-center text-muted-foreground">Loading awards from the team spreadsheet...</div>
+                )}
+                {awardsError && (
+                  <div className="px-5 py-10 text-center text-muted-foreground">
+                    Could not load awards automatically right now. You can still view/edit the source sheet below.
+                  </div>
+                )}
+              </div>
+
+              <div className="px-5 py-4 text-xs border-t border-white/10">
+                <a
+                  href="https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/edit?usp=sharing"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  Open/Edit awards spreadsheet source
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
