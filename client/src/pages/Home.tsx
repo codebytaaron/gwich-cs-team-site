@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import { ArrowUpRight, Plus, X, ArrowRight, Mail } from "lucide-react";
+import { ArrowUpRight, Plus, X, ArrowRight, Mail, Sparkles } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,14 +17,17 @@ const focusAreas = [
   {
     title: "Algorithms & Data Structures",
     description: "Practice core problem-solving patterns used in USACO and coding contests.",
+    highlight: "Core",
   },
   {
     title: "Competition Prep",
     description: "Structured training for contests, timed rounds, and team strategy sessions.",
+    highlight: "Contests",
   },
   {
     title: "Hackathon & Build Skills",
     description: "Apply competitive thinking to real projects and software engineering workflows.",
+    highlight: "Projects",
   },
 ];
 
@@ -57,11 +60,21 @@ const contactSchema = z.object({
   request: z.string().min(10, "Please provide more details about your message"),
 });
 
+type MedalDrop = {
+  id: number;
+  left: number;
+  duration: number;
+  delay: number;
+  size: number;
+  rotate: number;
+};
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
   const [cursorVariant, setCursorVariant] = useState("default");
+  const [medalDrops, setMedalDrops] = useState<MedalDrop[]>([]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -106,6 +119,19 @@ export default function Home() {
     },
   });
 
+  function triggerMedalRain() {
+    const medals = Array.from({ length: 28 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      duration: 1.9 + Math.random() * 1.6,
+      delay: Math.random() * 0.8,
+      size: 18 + Math.random() * 20,
+      rotate: (Math.random() - 0.5) * 240,
+    }));
+    setMedalDrops(medals);
+    window.setTimeout(() => setMedalDrops([]), 4200);
+  }
+
   function onSubmit(data: z.infer<typeof contactSchema>) {
     const subject = `GWCST Team Contact - ${data.name}`;
     const body = [
@@ -120,6 +146,7 @@ export default function Home() {
 
     window.location.href = `mailto:teddy.aaron@greenwichschools.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     form.reset();
+    triggerMedalRain();
   }
 
   const { scrollYProgress } = useScroll({
@@ -128,13 +155,16 @@ export default function Home() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
-  useTransform(smoothProgress, [0, 1], [0, 0]);
+  const progressWidth = useTransform(smoothProgress, (v) => `${Math.max(0, Math.min(1, v)) * 100}%`);
+  const rotateAura = useTransform(smoothProgress, [0, 1], [0, 160]);
 
   return (
     <div
       ref={containerRef}
       className="bg-background text-foreground min-h-screen font-sans selection:bg-primary selection:text-black overflow-hidden relative"
     >
+      <motion.div className="fixed top-0 left-0 h-1 bg-primary z-[120]" style={{ width: progressWidth }} />
+
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[100] flex items-center justify-center mix-blend-difference hidden md:flex"
         animate={{
@@ -180,16 +210,38 @@ export default function Home() {
       </motion.div>
 
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03] bg-grid-pattern" />
-      <div
+      <motion.div
         className="fixed top-0 left-0 w-[800px] h-[800px] rounded-full bg-primary/10 blur-[120px] z-0 pointer-events-none transition-transform duration-1000 ease-out"
         style={{
           transform: `translate(calc(${mousePosition.x * 20}vw - 50%), calc(${mousePosition.y * 20}vh - 50%))`,
+          rotate: rotateAura,
         }}
       />
 
+      {medalDrops.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none z-[130] overflow-hidden">
+          {medalDrops.map((medal) => (
+            <motion.div
+              key={medal.id}
+              initial={{ y: -80, opacity: 0, x: 0, rotate: 0 }}
+              animate={{ y: "110vh", opacity: [0, 1, 1, 0.9], x: [0, -12, 14, -8, 0], rotate: medal.rotate }}
+              transition={{ duration: medal.duration, delay: medal.delay, ease: "easeIn" }}
+              style={{ left: `${medal.left}%`, fontSize: `${medal.size}px` }}
+              className="absolute top-0 drop-shadow-[0_0_8px_rgba(255,210,85,0.65)]"
+            >
+              🏅
+            </motion.div>
+          ))}
+        </div>
+      )}
+
       <nav className="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference">
         <div className="font-display font-bold text-xl tracking-tighter">GWCST</div>
-        <a href="#contact" className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors">
+        <a
+          href="#contact"
+          onClick={triggerMedalRain}
+          className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
+        >
           Join the team
           <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-black transition-colors">
             <ArrowUpRight size={16} className="group-hover:rotate-45 transition-transform duration-300" />
@@ -205,6 +257,9 @@ export default function Home() {
             transition={{ duration: 1, delay: 0.2 }}
             className="text-center z-20 relative"
           >
+            <div className="inline-flex items-center gap-2 px-4 py-2 border border-white/15 rounded-full text-xs uppercase tracking-widest mb-6 text-primary">
+              <Sparkles size={14} /> Greenwich High School Technology Club
+            </div>
             <h1 className="font-display text-[11vw] md:text-[120px] leading-[0.8] font-bold tracking-tighter uppercase">
               Greenwich
               <br />
@@ -253,12 +308,22 @@ export default function Home() {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className="rounded-2xl border border-white/10 bg-black/40 p-7"
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                whileHover={{ y: -10 }}
+                className="group rounded-2xl border border-white/10 bg-black/40 p-7 relative overflow-hidden"
               >
-                <div className="text-primary text-xs uppercase tracking-widest mb-3">Track 0{i + 1}</div>
-                <h3 className="font-display text-2xl mb-3">{area.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{area.description}</p>
+                <motion.div
+                  className="absolute -top-20 -right-10 w-40 h-40 rounded-full bg-primary/20 blur-2xl"
+                  animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.55, 0.35] }}
+                  transition={{ duration: 3.5, repeat: Infinity, delay: i * 0.5 }}
+                />
+                <div className="relative z-10">
+                  <div className="inline-flex items-center px-3 py-1 rounded-full border border-primary/30 text-primary text-[10px] uppercase tracking-widest mb-4">
+                    {area.highlight}
+                  </div>
+                  <h3 className="font-display text-2xl mb-3 group-hover:text-primary transition-colors">{area.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{area.description}</p>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -417,6 +482,7 @@ export default function Home() {
 
                 <button
                   type="submit"
+                  onClick={triggerMedalRain}
                   className="group w-full py-4 bg-white text-black font-bold uppercase tracking-widest hover:bg-primary hover:text-black transition-colors duration-300 flex items-center justify-center gap-3 mt-8"
                 >
                   Send Email
