@@ -330,11 +330,8 @@ export default function Home() {
               : "border border-white/10 bg-black/40 backdrop-blur-md"
           }`}
         >
-          <a href="#home" className="font-display font-bold text-lg md:text-xl tracking-tighter hover:text-primary transition-colors flex items-center gap-3">
-            <span>GWCST</span>
-            <span className="hidden md:inline-flex text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-white/5 text-muted-foreground border border-white/10">
-              {sectionLinks.find((item) => item.id === activeSection)?.label ?? "Home"}
-            </span>
+          <a href="#home" className="font-display font-bold text-lg md:text-xl tracking-tighter hover:text-primary transition-colors">
+            GWCST
           </a>
           <a
             href="/founders"
@@ -356,13 +353,18 @@ export default function Home() {
               key={item.href}
               href={item.href}
               aria-current={activeSection === item.id ? "page" : undefined}
-              className={`px-3 py-1.5 text-[11px] md:text-xs uppercase tracking-wider rounded-full whitespace-nowrap transition-colors ${
-                activeSection === item.id
-                  ? "bg-primary text-black"
-                  : "text-muted-foreground hover:text-white hover:bg-white/10"
+              className={`relative px-3 py-1.5 text-[11px] md:text-xs uppercase tracking-wider rounded-full whitespace-nowrap transition-colors ${
+                activeSection === item.id ? "text-black" : "text-muted-foreground hover:text-white"
               }`}
             >
-              {item.label}
+              {activeSection === item.id && (
+                <motion.span
+                  layoutId="active-section-pill"
+                  className="absolute inset-0 rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">{item.label}</span>
             </a>
           ))}
         </div>
