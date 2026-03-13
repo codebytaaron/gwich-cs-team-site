@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -15,6 +15,7 @@ export default function Founders() {
   const [medalDrops, setMedalDrops] = useState<MedalDrop[]>([]);
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100 });
   const [cursorVariant, setCursorVariant] = useState("default");
+  const prefersReducedMotion = useReducedMotion();
 
   const founders = useMemo(
     () => [
@@ -37,6 +38,10 @@ export default function Founders() {
   );
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     const medals = Array.from({ length: 34 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
@@ -49,9 +54,13 @@ export default function Founders() {
 
     const t = window.setTimeout(() => setMedalDrops([]), 4300);
     return () => window.clearTimeout(t);
-  }, []);
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     const handleMouseMove = (e: MouseEvent) => {
       setCursorPos({ x: e.clientX, y: e.clientY });
     };
@@ -72,10 +81,11 @@ export default function Founders() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseover", handleMouseOver);
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
+      {!prefersReducedMotion && (
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[140] flex items-center justify-center mix-blend-difference hidden md:flex"
         animate={{
@@ -94,8 +104,9 @@ export default function Founders() {
           }}
         />
       </motion.div>
+      )}
 
-      {medalDrops.length > 0 && (
+      {!prefersReducedMotion && medalDrops.length > 0 && (
         <div className="fixed inset-0 pointer-events-none z-[120] overflow-hidden">
           {medalDrops.map((medal) => (
             <motion.div
@@ -140,7 +151,7 @@ export default function Founders() {
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + i * 0.1 }}
-              whileHover={{ y: -8, rotateX: -4, rotateY: i % 2 === 0 ? -3 : 3 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -8, rotateX: -4, rotateY: i % 2 === 0 ? -3 : 3 }}
               className="rounded-3xl border border-white/10 bg-black/35 backdrop-blur-sm p-6 md:p-8 h-full perspective-1000"
             >
               <div className="flex justify-between items-start gap-3 mb-5 preserve-3d">

@@ -83,21 +83,47 @@
 @layer base {
   * {
     @apply border-border;
-    cursor: none !important;
   }
-  
-  /* Ensure all interactive elements also have no cursor so our custom one shows */
-  a, button, input, textarea, select, [role="button"], .cursor-pointer {
-    cursor: none !important;
-  }
-  
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    cursor: none !important;
   }
 
   html {
     scroll-behavior: smooth;
+  }
+
+  @media (pointer: fine) {
+    * {
+      cursor: none !important;
+    }
+
+    /* Ensure all interactive elements also have no cursor so our custom one shows */
+    a, button, input, textarea, select, [role="button"], .cursor-pointer {
+      cursor: none !important;
+    }
+
+    body {
+      cursor: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    [role="button"],
+    .cursor-pointer,
+    body {
+      cursor: auto !important;
+    }
   }
 
   section[id] {

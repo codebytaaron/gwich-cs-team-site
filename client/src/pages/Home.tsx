@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, useSpring } from "framer-motion";
 import { ArrowUpRight, Plus, X, ArrowRight } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -71,6 +71,14 @@ type MedalDrop = {
   rotate: number;
 };
 
+const sectionLinks = [
+  { href: "#home", label: "Home", id: "home" },
+  { href: "#focus", label: "Focus", id: "focus" },
+  { href: "#goals", label: "Goals", id: "goals" },
+  { href: "#details", label: "Details", id: "details" },
+  { href: "#contact", label: "Contact", id: "contact" },
+];
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -78,8 +86,14 @@ export default function Home() {
   const [cursorVariant, setCursorVariant] = useState("default");
   const [medalDrops, setMedalDrops] = useState<MedalDrop[]>([]);
   const [detailsSlide, setDetailsSlide] = useState<"details" | "awards">("details");
+  const [activeSection, setActiveSection] = useState("home");
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({
         x: (e.clientX / window.innerWidth) * 2 - 1,
@@ -109,8 +123,35 @@ export default function Home() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseover", handleMouseOver);
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
+  useEffect(() => {
+    const sections = sectionLinks
+      .map((section) => document.getElementById(section.id))
+      .filter((section): section is HTMLElement => Boolean(section));
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-30% 0px -55% 0px",
+        threshold: [0.2, 0.4, 0.6, 0.8],
+      },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+
+    return () => observer.disconnect();
+  }, []);
 
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
@@ -124,6 +165,10 @@ export default function Home() {
   });
 
   function triggerMedalRain() {
+    if (prefersReducedMotion) {
+      return;
+    }
+
     const medals = Array.from({ length: 28 }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
@@ -169,6 +214,7 @@ export default function Home() {
     >
       <motion.div className="fixed top-0 left-0 h-1 bg-primary z-[120]" style={{ width: progressWidth }} />
 
+      {!prefersReducedMotion && (
       <motion.div
         className="fixed top-0 left-0 pointer-events-none z-[100] flex items-center justify-center mix-blend-difference hidden md:flex"
         animate={{
@@ -212,17 +258,18 @@ export default function Home() {
           )}
         </motion.div>
       </motion.div>
+      )}
 
       <div className="fixed inset-0 z-0 pointer-events-none opacity-[0.03] bg-grid-pattern" />
       <motion.div
         className="fixed top-0 left-0 w-[800px] h-[800px] rounded-full bg-primary/10 blur-[120px] z-0 pointer-events-none transition-transform duration-1000 ease-out"
         style={{
           transform: `translate(calc(${mousePosition.x * 20}vw - 50%), calc(${mousePosition.y * 20}vh - 50%))`,
-          rotate: rotateAura,
+          rotate: prefersReducedMotion ? 0 : rotateAura,
         }}
       />
 
-      {medalDrops.length > 0 && (
+      {!prefersReducedMotion && medalDrops.length > 0 && (
         <div className="fixed inset-0 pointer-events-none z-[130] overflow-hidden">
           {medalDrops.map((medal) => (
             <motion.div
@@ -257,17 +304,16 @@ export default function Home() {
 
       <div className="fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] md:w-auto">
         <div className="rounded-full border border-white/10 bg-black/50 backdrop-blur-md px-3 md:px-4 py-2 flex items-center justify-center gap-1 md:gap-2 overflow-x-auto">
-          {[
-            { href: "#home", label: "Home" },
-            { href: "#focus", label: "Focus" },
-            { href: "#goals", label: "Goals" },
-            { href: "#details", label: "Details" },
-            { href: "#contact", label: "Contact" },
-          ].map((item) => (
+          {sectionLinks.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="px-3 py-1.5 text-[11px] md:text-xs uppercase tracking-wider rounded-full text-muted-foreground hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+              aria-current={activeSection === item.id ? "page" : undefined}
+              className={`px-3 py-1.5 text-[11px] md:text-xs uppercase tracking-wider rounded-full whitespace-nowrap transition-colors ${
+                activeSection === item.id
+                  ? "bg-primary text-black"
+                  : "text-muted-foreground hover:text-white hover:bg-white/10"
+              }`}
             >
               {item.label}
             </a>
@@ -296,7 +342,7 @@ export default function Home() {
           <div className="absolute inset-0 z-10 pointer-events-none perspective-1000">
             <motion.div
               className="absolute top-[15%] left-[10%] w-48 md:w-64 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/10"
-              style={{ x: mousePosition.x * -40, y: mousePosition.y * -40, rotateX: mousePosition.y * 10, rotateY: mousePosition.x * 10 }}
+              style={{ x: prefersReducedMotion ? 0 : mousePosition.x * -40, y: prefersReducedMotion ? 0 : mousePosition.y * -40, rotateX: prefersReducedMotion ? 0 : mousePosition.y * 10, rotateY: prefersReducedMotion ? 0 : mousePosition.x * 10 }}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1, delay: 0.4 }}
@@ -306,7 +352,7 @@ export default function Home() {
 
             <motion.div
               className="absolute bottom-[10%] right-[5%] w-56 md:w-72 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/10"
-              style={{ x: mousePosition.x * 60, y: mousePosition.y * 60, rotateX: mousePosition.y * -15, rotateY: mousePosition.x * -15 }}
+              style={{ x: prefersReducedMotion ? 0 : mousePosition.x * 60, y: prefersReducedMotion ? 0 : mousePosition.y * 60, rotateX: prefersReducedMotion ? 0 : mousePosition.y * -15, rotateY: prefersReducedMotion ? 0 : mousePosition.x * -15 }}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1, delay: 0.6 }}
@@ -332,13 +378,13 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                whileHover={{ y: -10, rotateX: -5, rotateY: i % 2 === 0 ? -4 : 4 }}
+                whileHover={prefersReducedMotion ? undefined : { y: -10, rotateX: -5, rotateY: i % 2 === 0 ? -4 : 4 }}
                 className="group rounded-2xl border border-white/10 bg-black/40 p-7 relative overflow-hidden perspective-1000"
               >
                 <motion.div
                   className="absolute -top-20 -right-10 w-40 h-40 rounded-full bg-primary/20 blur-2xl"
-                  animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.55, 0.35] }}
-                  transition={{ duration: 3.5, repeat: Infinity, delay: i * 0.5 }}
+                  animate={prefersReducedMotion ? { opacity: 0.35, scale: 1 } : { scale: [1, 1.2, 1], opacity: [0.35, 0.55, 0.35] }}
+                  transition={prefersReducedMotion ? { duration: 0.2 } : { duration: 3.5, repeat: Infinity, delay: i * 0.5 }}
                 />
                 <div className="relative z-10 preserve-3d">
                   <div className="inline-flex items-center px-3 py-1 rounded-full border border-primary/30 text-primary text-[10px] uppercase tracking-widest mb-4">
@@ -437,7 +483,7 @@ export default function Home() {
             </h2>
 
             <div className="space-y-6 text-muted-foreground font-mono text-sm">
-              <p>Looking forward to hearing you will respond within 48 hours of email.</p>
+              <p>We’d love to hear from you. Submit the form and we’ll reply within 48 hours.</p>
             </div>
           </div>
 
