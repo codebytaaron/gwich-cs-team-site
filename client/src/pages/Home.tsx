@@ -33,22 +33,24 @@ const focusAreas = [
 
 const faqs = [
   {
-    question: "Club season",
-    answer: "Most competitions and projects run in Greenwich during the school year.",
+    question: "How to join",
+    answer:
+      "Greenwich CS Team is currently student-run in Greenwich by high school students and is not directly connected to GHS until next fall. To join, use the contact form below or email teddy.aaron@greenwichschools.org.",
   },
   {
     question: "Meeting schedule",
     answer:
-      "Day/Cycle: N/A • Time: 2:35 • Location/Room #: N/A • Frequency: once every two weeks (may increase near competition deadlines).",
+      "We meet once every two weeks in person or virtual. We may meet multiple times right before a project deadline or competition.",
   },
   {
     question: "Mission statement",
     answer:
-      "The Greenwich Competitive CS Team prepares students for computer science competitions and helps members build advanced programming and problem-solving skills through collaborative training in algorithms, data structures, and real-world software engineering practices.",
+      "The Greenwich Competitive CS Team helps students train for competitions, build strong problem-solving habits, and collaborate on real projects through algorithms, data structures, and practical software engineering.",
   },
   {
-    question: "First 3 members",
-    answer: "Teddy Aaron, Jack Wendell, Joaquim Silveira (Class of 2027).",
+    question: "Founders",
+    answer:
+      "Teddy Aaron — Founder who launched the team vision and built this site. Jack Wendell — Founding idea partner who helped shape the club direction and competition focus.",
   },
 ];
 
@@ -138,7 +140,7 @@ export default function Home() {
     const subject = `GWCST Team Contact - ${data.name}`;
     const body = [
       `NAME: ${data.name}`,
-      `SCHOOL EMAIL: ${data.email}`,
+      `EMAIL: ${data.email}`,
       `GRADE (OPTIONAL): ${data.grade || ""}`,
       `CODING EXPERIENCE (OPTIONAL): ${data.codingExperience || ""}`,
       "",
@@ -391,7 +393,7 @@ export default function Home() {
           ) : (
             <div className="rounded-2xl border border-white/10 bg-black/30 p-8 md:p-10 text-center">
               <p className="text-muted-foreground mb-6">
-                click to see awards
+                See our recent awards!
               </p>
               <a
                 href="https://docs.google.com/spreadsheets/d/13gDZEFPBjDOyb7VbjV_7uPEXWIMP1AzU4_i7t9vApVE/edit?usp=sharing"
@@ -422,7 +424,6 @@ export default function Home() {
               >
                 <Mail size={16} /> teddy.aaron@greenwichschools.org
               </a>
-              <p className="pt-4">Founder Teddy Aaron & Founder Jack Wendell.</p>
             </div>
           </div>
 
@@ -452,10 +453,10 @@ export default function Home() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">SCHOOL EMAIL</FormLabel>
+                        <FormLabel className="text-xs uppercase tracking-wider text-muted-foreground">EMAIL</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="name@greenwichschools.org"
+                            placeholder="name@example.com"
                             className="bg-black/50 border-white/10 focus:border-primary focus:bg-black transition-all rounded-none border-t-0 border-x-0 border-b px-0 h-12 focus-visible:ring-0 placeholder:text-white/20"
                             {...field}
                           />
