@@ -87,6 +87,7 @@ export default function Home() {
   const [medalDrops, setMedalDrops] = useState<MedalDrop[]>([]);
   const [detailsSlide, setDetailsSlide] = useState<"details" | "awards">("details");
   const [activeSection, setActiveSection] = useState("home");
+  const [isScrolled, setIsScrolled] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -151,6 +152,14 @@ export default function Home() {
     sections.forEach((section) => observer.observe(section));
 
     return () => observer.disconnect();
+  }, []);
+
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const form = useForm<z.infer<typeof contactSchema>>({
@@ -287,8 +296,19 @@ export default function Home() {
       )}
 
       <nav className="fixed top-0 w-full z-50 px-4 md:px-6 pt-5">
-        <div className="max-w-6xl mx-auto rounded-full border border-white/10 bg-black/40 backdrop-blur-md px-4 md:px-6 py-3 flex justify-between items-center">
-          <a href="#home" className="font-display font-bold text-lg md:text-xl tracking-tighter hover:text-primary transition-colors">GWCST</a>
+        <div
+          className={`max-w-6xl mx-auto rounded-full px-4 md:px-6 py-3 flex justify-between items-center transition-all duration-300 ${
+            isScrolled
+              ? "border border-primary/25 bg-black/70 shadow-[0_10px_35px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+              : "border border-white/10 bg-black/40 backdrop-blur-md"
+          }`}
+        >
+          <a href="#home" className="font-display font-bold text-lg md:text-xl tracking-tighter hover:text-primary transition-colors flex items-center gap-3">
+            <span>GWCST</span>
+            <span className="hidden md:inline-flex text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full bg-white/5 text-muted-foreground border border-white/10">
+              {sectionLinks.find((item) => item.id === activeSection)?.label ?? "Home"}
+            </span>
+          </a>
           <a
             href="/founders"
             onClick={triggerMedalRain}
@@ -303,7 +323,7 @@ export default function Home() {
       </nav>
 
       <div className="fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] md:w-auto">
-        <div className="rounded-full border border-white/10 bg-black/50 backdrop-blur-md px-3 md:px-4 py-2 flex items-center justify-center gap-1 md:gap-2 overflow-x-auto">
+        <div className={`rounded-full px-3 md:px-4 py-2 flex items-center justify-center gap-1 md:gap-2 overflow-x-auto transition-all duration-300 ${isScrolled ? "border border-primary/20 bg-black/70 shadow-[0_10px_25px_rgba(0,0,0,0.35)] backdrop-blur-xl" : "border border-white/10 bg-black/50 backdrop-blur-md"}`}>
           {sectionLinks.map((item) => (
             <a
               key={item.href}
