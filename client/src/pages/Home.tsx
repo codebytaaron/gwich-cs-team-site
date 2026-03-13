@@ -162,6 +162,33 @@ export default function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+
+
+  useEffect(() => {
+    const scrollToContact = () => {
+      const shouldScroll =
+        window.location.hash === "#contact" || sessionStorage.getItem("gwcst-scroll-target") === "contact";
+
+      if (!shouldScroll) {
+        return;
+      }
+
+      sessionStorage.removeItem("gwcst-scroll-target");
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const section = document.getElementById("contact");
+          section?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+          setActiveSection("contact");
+        });
+      });
+    };
+
+    scrollToContact();
+    window.addEventListener("hashchange", scrollToContact);
+    return () => window.removeEventListener("hashchange", scrollToContact);
+  }, [prefersReducedMotion]);
+
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
     defaultValues: {

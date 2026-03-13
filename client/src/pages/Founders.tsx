@@ -83,27 +83,32 @@ export default function Founders() {
     };
   }, [prefersReducedMotion]);
 
+  function goToContactSection() {
+    sessionStorage.setItem("gwcst-scroll-target", "contact");
+    window.location.href = "/#contact";
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
       {!prefersReducedMotion && (
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[140] flex items-center justify-center mix-blend-difference hidden md:flex"
-        animate={{
-          width: cursorVariant === "hover" ? 48 : 30,
-          height: cursorVariant === "hover" ? 48 : 30,
-          x: cursorVariant === "hover" ? cursorPos.x - 24 : cursorPos.x - 15,
-          y: cursorVariant === "hover" ? cursorPos.y - 24 : cursorPos.y - 15,
-        }}
-        transition={{ type: "spring", stiffness: 180, damping: 18, mass: 0.45 }}
-      >
         <motion.div
-          className="absolute inset-0 rounded-full border border-white"
+          className="fixed top-0 left-0 pointer-events-none z-[140] flex items-center justify-center mix-blend-difference hidden md:flex"
           animate={{
-            backgroundColor: cursorVariant === "hover" ? "rgba(255,255,255,0.08)" : "transparent",
-            borderColor: "rgba(255,255,255,0.6)",
+            width: cursorVariant === "hover" ? 48 : 30,
+            height: cursorVariant === "hover" ? 48 : 30,
+            x: cursorVariant === "hover" ? cursorPos.x - 24 : cursorPos.x - 15,
+            y: cursorVariant === "hover" ? cursorPos.y - 24 : cursorPos.y - 15,
           }}
-        />
-      </motion.div>
+          transition={{ type: "spring", stiffness: 180, damping: 18, mass: 0.45 }}
+        >
+          <motion.div
+            className="absolute inset-0 rounded-full border border-white"
+            animate={{
+              backgroundColor: cursorVariant === "hover" ? "rgba(255,255,255,0.08)" : "transparent",
+              borderColor: "rgba(255,255,255,0.6)",
+            }}
+          />
+        </motion.div>
       )}
 
       {!prefersReducedMotion && medalDrops.length > 0 && (
@@ -129,9 +134,13 @@ export default function Founders() {
         <a href="/" className="font-display font-bold tracking-tighter text-xl hover:text-primary transition-colors">
           GWCST
         </a>
-        <a href="/#contact" className="text-sm uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors">
+        <button
+          type="button"
+          onClick={goToContactSection}
+          className="text-sm uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
+        >
           Apply
-        </a>
+        </button>
       </nav>
 
       <main className="relative z-10 max-w-6xl mx-auto px-4 md:px-6 py-14 md:py-24">
@@ -178,13 +187,14 @@ export default function Founders() {
         </div>
 
         <div className="mt-14 flex items-center justify-center">
-          <a
-            href="/#contact"
+          <button
+            type="button"
+            onClick={goToContactSection}
             className="group inline-flex items-center gap-2 px-7 py-3 bg-primary text-black font-bold uppercase tracking-wider rounded-full hover:brightness-110 transition"
           >
             Apply on Contact Page
             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-          </a>
+          </button>
         </div>
       </main>
     </div>
