@@ -239,34 +239,56 @@ export default function Home() {
         </div>
       )}
 
-      <nav className="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference">
-        <div className="font-display font-bold text-xl tracking-tighter">GWCST</div>
-        <a
-          href="/founders"
-          onClick={triggerMedalRain}
-          className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
-        >
-          Meet the Founders
-          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-black transition-colors">
-            <ArrowUpRight size={16} className="group-hover:rotate-45 transition-transform duration-300" />
-          </div>
-        </a>
+      <nav className="fixed top-0 w-full z-50 px-4 md:px-6 pt-5">
+        <div className="max-w-6xl mx-auto rounded-full border border-white/10 bg-black/40 backdrop-blur-md px-4 md:px-6 py-3 flex justify-between items-center">
+          <a href="#home" className="font-display font-bold text-lg md:text-xl tracking-tighter hover:text-primary transition-colors">GWCST</a>
+          <a
+            href="/founders"
+            onClick={triggerMedalRain}
+            className="group flex items-center gap-2 text-xs md:text-sm font-medium hover:text-primary transition-colors"
+          >
+            Meet the Founders
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-black transition-colors">
+              <ArrowUpRight size={15} className="group-hover:rotate-45 transition-transform duration-300" />
+            </div>
+          </a>
+        </div>
       </nav>
 
-      <section className="relative min-h-screen flex items-center justify-center pt-20 pb-32 z-10">
-        <div className="max-w-7xl mx-auto px-6 relative w-full h-full flex flex-col items-center justify-center">
+      <div className="fixed bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] md:w-auto">
+        <div className="rounded-full border border-white/10 bg-black/50 backdrop-blur-md px-3 md:px-4 py-2 flex items-center justify-center gap-1 md:gap-2 overflow-x-auto">
+          {[
+            { href: "#home", label: "Home" },
+            { href: "#focus", label: "Focus" },
+            { href: "#goals", label: "Goals" },
+            { href: "#details", label: "Details" },
+            { href: "#contact", label: "Contact" },
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="px-3 py-1.5 text-[11px] md:text-xs uppercase tracking-wider rounded-full text-muted-foreground hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <section id="home" className="relative min-h-screen flex items-center justify-center pt-24 pb-24 md:pb-32 z-10">
+        <div className="max-w-6xl mx-auto px-4 md:px-6 relative w-full h-full flex flex-col items-center justify-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.2 }}
             className="text-center z-20 relative"
           >
-            <h1 className="font-display text-[11vw] md:text-[120px] leading-[0.8] font-bold tracking-tighter uppercase">
+            <h1 className="font-display text-[13vw] md:text-[120px] leading-[0.82] font-bold tracking-tighter uppercase">
               Greenwich
               <br />
               <span className="text-outline hover:text-primary transition-colors duration-500">Competitive CS Team</span>
             </h1>
-            <p className="mt-8 text-lg md:text-2xl text-muted-foreground max-w-3xl mx-auto font-light">
+            <p className="mt-6 md:mt-8 text-base md:text-2xl text-muted-foreground max-w-3xl mx-auto font-light">
               Student-run in Greenwich by high school students focused on competitive programming, problem solving, and CS team training.
             </p>
           </motion.div>
@@ -295,7 +317,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-24 px-6 z-10 relative bg-background/60 backdrop-blur-sm">
+      <section id="focus" className="py-20 md:py-24 px-4 md:px-6 z-10 relative bg-background/60 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="font-display text-5xl md:text-6xl font-bold tracking-tighter uppercase">Club Focus</h2>
@@ -331,8 +353,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-32 px-6 z-10 relative bg-accent/20 border-y border-white/5">
-        <div className="max-w-7xl mx-auto">
+      <section id="goals" className="py-24 md:py-32 px-4 md:px-6 z-10 relative bg-accent/20 border-y border-white/5">
+        <div className="max-w-6xl mx-auto">
           <h2 className="font-display text-5xl md:text-7xl font-bold tracking-tighter uppercase mb-20 text-center">Goals</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
@@ -355,7 +377,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="details" className="py-32 px-6 z-10 relative">
+      <section id="details" className="py-24 md:py-32 px-4 md:px-6 z-10 relative">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center justify-between mb-10">
             <h2 className="font-display text-4xl md:text-5xl font-bold tracking-tighter uppercase">Club details</h2>
@@ -406,8 +428,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="py-32 px-6 z-10 relative bg-black border-t border-white/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16">
+      <section id="contact" className="py-24 md:py-32 px-4 md:px-6 z-10 relative bg-black border-t border-white/10">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16">
           <div>
             <h2 className="font-display text-5xl md:text-7xl font-bold tracking-tighter uppercase mb-8">
               Join the<br />
