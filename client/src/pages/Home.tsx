@@ -332,15 +332,15 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                whileHover={{ y: -10 }}
-                className="group rounded-2xl border border-white/10 bg-black/40 p-7 relative overflow-hidden"
+                whileHover={{ y: -10, rotateX: -5, rotateY: i % 2 === 0 ? -4 : 4 }}
+                className="group rounded-2xl border border-white/10 bg-black/40 p-7 relative overflow-hidden perspective-1000"
               >
                 <motion.div
                   className="absolute -top-20 -right-10 w-40 h-40 rounded-full bg-primary/20 blur-2xl"
                   animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.55, 0.35] }}
                   transition={{ duration: 3.5, repeat: Infinity, delay: i * 0.5 }}
                 />
-                <div className="relative z-10">
+                <div className="relative z-10 preserve-3d">
                   <div className="inline-flex items-center px-3 py-1 rounded-full border border-primary/30 text-primary text-[10px] uppercase tracking-widest mb-4">
                     {area.highlight}
                   </div>

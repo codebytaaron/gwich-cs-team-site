@@ -123,7 +123,7 @@ export default function Founders() {
         </a>
       </nav>
 
-      <main className="relative z-10 max-w-6xl mx-auto px-6 py-12 md:py-20">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 md:px-6 py-14 md:py-24">
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-14">
           <h1 className="font-display text-5xl md:text-7xl font-bold tracking-tighter uppercase">
             Meet the <span className="text-primary">Founders</span>
@@ -133,16 +133,17 @@ export default function Founders() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-stretch">
           {founders.map((founder, i) => (
             <motion.article
               key={founder.name}
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + i * 0.1 }}
-              className="rounded-3xl border border-white/10 bg-black/35 backdrop-blur-sm p-8"
+              whileHover={{ y: -8, rotateX: -4, rotateY: i % 2 === 0 ? -3 : 3 }}
+              className="rounded-3xl border border-white/10 bg-black/35 backdrop-blur-sm p-6 md:p-8 h-full perspective-1000"
             >
-              <div className="flex justify-between items-start gap-3 mb-5">
+              <div className="flex justify-between items-start gap-3 mb-5 preserve-3d">
                 <div>
                   <h2 className="font-display text-3xl tracking-tight">{founder.name}</h2>
                   <p className="text-primary uppercase text-xs tracking-widest mt-2">

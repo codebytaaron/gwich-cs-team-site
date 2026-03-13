@@ -95,6 +95,21 @@
     @apply bg-background text-foreground font-sans antialiased;
     cursor: none !important;
   }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  section[id] {
+    scroll-margin-top: 110px;
+  }
+
+  @media (max-width: 768px) {
+    section[id] {
+      scroll-margin-top: 96px;
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
   }
