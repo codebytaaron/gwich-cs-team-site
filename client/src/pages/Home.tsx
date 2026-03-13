@@ -422,7 +422,7 @@ export default function Home() {
               >
                 <Mail size={16} /> teddy.aaron@greenwichschools.org
               </a>
-              <p className="pt-4">Founder GHS Teddy Aaron & CO FOUNDER NON GHS Jack Wendell.</p>
+              <p className="pt-4">Founder GHS Teddy Aaron & FOUNDER NON GHS Jack Wendell.</p>
             </div>
           </div>
 
