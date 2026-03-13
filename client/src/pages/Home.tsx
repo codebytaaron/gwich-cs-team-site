@@ -34,7 +34,7 @@ const focusAreas = [
 const faqs = [
   {
     question: "Club season",
-    answer: "Most competitions and projects take place during the Greenwich High School year.",
+    answer: "Most competitions and projects run in Greenwich during the school year.",
   },
   {
     question: "Meeting schedule",
@@ -260,7 +260,7 @@ export default function Home() {
             className="text-center z-20 relative"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 border border-white/15 rounded-full text-xs uppercase tracking-widest mb-6 text-primary">
-              <Sparkles size={14} /> Official Team Site
+              <Sparkles size={14} /> Student-Run Team Site
             </div>
             <h1 className="font-display text-[11vw] md:text-[120px] leading-[0.8] font-bold tracking-tighter uppercase">
               Greenwich
@@ -268,7 +268,7 @@ export default function Home() {
               <span className="text-outline hover:text-primary transition-colors duration-500">Competitive CS Team</span>
             </h1>
             <p className="mt-8 text-lg md:text-2xl text-muted-foreground max-w-3xl mx-auto font-light">
-              Official Greenwich High School club focused on competitive programming, problem solving, and CS team training.
+              Student-run in Greenwich by high school students focused on competitive programming, problem solving, and CS team training.
             </p>
           </motion.div>
 
@@ -422,7 +422,7 @@ export default function Home() {
               >
                 <Mail size={16} /> teddy.aaron@greenwichschools.org
               </a>
-              <p className="pt-4">Founder GHS Teddy Aaron & FOUNDER NON GHS Jack Wendell.</p>
+              <p className="pt-4">Founder Teddy Aaron & Founder Jack Wendell.</p>
             </div>
           </div>
 
