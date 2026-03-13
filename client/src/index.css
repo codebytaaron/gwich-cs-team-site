@@ -58,43 +58,84 @@
   }
 
   .dark {
-    --background: hsl(240 10% 4%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(240 10% 6%);
+    --background: hsl(224 36% 8%);
+    --foreground: hsl(210 40% 98%);
+    --card: hsl(223 31% 11%);
     --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(240 10% 6%);
+    --popover: hsl(223 31% 11%);
     --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(180 100% 50%); /* Electric Cyan */
+    --primary: hsl(195 100% 58%); /* Electric Blue-Cyan */
     --primary-foreground: hsl(0 0% 0%);
-    --secondary: hsl(240 10% 10%);
+    --secondary: hsl(224 24% 14%);
     --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(240 10% 12%);
-    --muted-foreground: hsl(240 5% 64.9%);
-    --accent: hsl(240 10% 15%);
+    --muted: hsl(223 23% 16%);
+    --muted-foreground: hsl(215 16% 70%);
+    --accent: hsl(225 26% 18%);
     --accent-foreground: hsl(0 0% 98%);
     --destructive: hsl(0 62.8% 30.6%);
     --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(240 10% 15%);
-    --input: hsl(240 10% 15%);
-    --ring: hsl(180 100% 50%);
+    --border: hsl(222 22% 22%);
+    --input: hsl(222 22% 22%);
+    --ring: hsl(195 100% 58%);
   }
 }
 
 @layer base {
   * {
     @apply border-border;
-    cursor: none !important;
   }
-  
-  /* Ensure all interactive elements also have no cursor so our custom one shows */
-  a, button, input, textarea, select, [role="button"], .cursor-pointer {
-    cursor: none !important;
-  }
-  
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    cursor: none !important;
   }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (pointer: fine) {
+    * {
+      cursor: none !important;
+    }
+
+    /* Ensure all interactive elements also have no cursor so our custom one shows */
+    a, button, input, textarea, select, [role="button"], .cursor-pointer {
+      cursor: none !important;
+    }
+
+    body {
+      cursor: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    [role="button"],
+    .cursor-pointer,
+    body {
+      cursor: auto !important;
+    }
+  }
+
+  section[id] {
+    scroll-margin-top: 110px;
+  }
+
+  @media (max-width: 768px) {
+    section[id] {
+      scroll-margin-top: 96px;
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight;
   }
@@ -120,8 +161,8 @@
   /* Grid background pattern */
   .bg-grid-pattern {
     background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(120, 180, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(120, 180, 255, 0.06) 1px, transparent 1px);
     background-size: 50px 50px;
   }
 }
