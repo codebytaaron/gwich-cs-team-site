@@ -48,9 +48,9 @@ const faqs = [
       "The Greenwich Competitive CS Team helps students train for competitions, build strong problem-solving habits, and collaborate on real projects through algorithms, data structures, and practical software engineering.",
   },
   {
-    question: "Founders",
+    question: "About this site",
     answer:
-      "Teddy Aaron — Founder who launched the team vision and built this site. Jack Wendell — Founding idea partner who helped shape the club direction and competition focus.",
+      "This website is maintained by the Greenwich CS Team to share updates, awards, and ways to connect. New features and information are added regularly as projects and competitions evolve.",
   },
 ];
 
@@ -242,11 +242,11 @@ export default function Home() {
       <nav className="fixed top-0 w-full z-50 p-6 flex justify-between items-center mix-blend-difference">
         <div className="font-display font-bold text-xl tracking-tighter">GWCST</div>
         <a
-          href="#contact"
+          href="/founders"
           onClick={triggerMedalRain}
           className="group flex items-center gap-2 text-sm font-medium hover:text-primary transition-colors"
         >
-          Join the team
+          Meet the Founders
           <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-primary group-hover:text-black transition-colors">
             <ArrowUpRight size={16} className="group-hover:rotate-45 transition-transform duration-300" />
           </div>
